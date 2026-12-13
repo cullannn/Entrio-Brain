@@ -1478,3 +1478,30 @@ instead, so Bookings gained a **Gift owed** tab the same day (after
 Past). It lists every stay with a ticked review and an unticked gift,
 newest first and however old, like Turnovers' Unpaid. The count on the
 tab follows the property filter, and the tab shows the Review column.
+
+## 2026-12-13 — A turnover can start later than checkout
+
+Hosts book cleaners around the cleaner's day, not just the guest's: "out at
+11, but she can only come at 3". `Reservation.cleanStartTime` ("HH:MM", null
+clears) is the host's own start for the turnover. `cleanWindow` starts at the
+**later** of it and the stay's checkout, so a late checkout sold afterwards
+still keeps the cleaner out of an occupied flat. The window then runs the
+usual four hours from that start, still cut by a same-day arrival, and is
+clamped so it never ends before it begins.
+
+It lives on the stay, not the cleaning record, because the host sets it
+*before* inviting, and a withdraw-and-reinvite shouldn't lose it.
+`cleanStartChange` refuses a start earlier than checkout (it would change
+nothing and the field would lie) and one at or past the next guest's
+check-in. A start equal to checkout is stored as none, the same rule as the
+stay's own times. The action reuses the moved-window machinery: a cleaner
+who already answered gets the updated ICS and is asked again. The re-invite
+copy now says "the times changed" rather than "the stay's times", since the
+host can move a window too.
+
+Visibility was half the ask. `CleanWindow.movedFromMs` (the guest's checkout)
+is set only when the host's start is in force. Turnover rows, the day pane
+and the calendar tooltip read it as a brass "Start moved by you · guest out
+11 AM". A start that a later checkout has overtaken says so plainly rather
+than flagging. Mid-stay cleans are untouched; their agreed-hour TODO stands.
+
