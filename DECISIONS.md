@@ -1537,3 +1537,17 @@ Also: `respondToCleaning` now refuses anything but accepted/declined. It's a
 token-guarded public action, and the answer was written straight into the
 status.
 
+## 2026-12-13 — Next 16.5.1; the override flag is a pill
+
+Next 16.4.3 → 16.5.1 for seven moderate advisories. Most were in 'use
+cache' / Edge code this app doesn't use; the self-hosted response-injection
+one was near enough to close. `npm audit --omit=dev` is clean, and no code
+changes were needed. Aside: `next build` run *by an agent* now stops once
+on a known advisory with an upgrade nudge, and the retry continues. Render's
+builds aren't affected.
+
+The moved-start flag on turnovers was too wordy as a sentence. It's now one
+brass pill, "OVERRIDDEN (11 AM)": the bracket is the guest checkout it was
+moved from, and the pill is the edit trigger. A start that a later checkout
+has overtaken shows no flag.
+
