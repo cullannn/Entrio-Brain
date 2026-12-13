@@ -1040,3 +1040,30 @@ public while 16.2.12 kept shipping. Run `npm audit --omit=dev` as part of
 any session that deploys, or switch on GitHub's Dependabot alerts.
 Separately, an alert that a stranger can trigger at will is a way to
 fill an inbox, so anything public should fail quietly on junk.
+
+## 2026-12-13 — The host's "calendar copy" never reached the host's calendar
+
+**What happened.** A host overrode a clean's start time after inviting a
+cleaner. The "window moved" email arrived (Gmail filed it under Updates), but
+the clean wasn't on the host's Google Calendar at all: not the original
+time, not the new one.
+
+**Why.** Since inbound RSVP went on (2026-08-05), every clean ICS has named
+Entrio's reply address as ORGANIZER and the cleaner as the only ATTENDEE. The
+host was mailed the same file as a "copy", but they weren't on the event, and
+Google only auto-adds invitations for people the event names. Every
+DECISIONS entry since then that said "the host's calendar moves too" was
+true of the email, not the calendar.
+
+**Fix.** The host is now an ATTENDEE on every REQUEST and CANCEL: CHAIR,
+ACCEPTED, RSVP=FALSE, listed after the cleaner. Because their calendar can
+now reply, the RSVP webhook ignores the host's own replies and reads the
+answer from the cleaner's own ATTENDEE line, so an echoed host ACCEPTED can't
+overwrite a cleaner's No.
+
+**Lesson.** "Attach the ICS to the host's email" isn't "put it on the host's
+calendar". Calendars act on who the event names, not on who received the
+mail. When a feature claims a calendar effect, check the recipient is in the
+event, ideally against a real Google account, not just that a mail carries
+the file.
+
