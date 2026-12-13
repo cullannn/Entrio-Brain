@@ -1505,3 +1505,35 @@ and the calendar tooltip read it as a brass "Start moved by you · guest out
 11 AM". A start that a later checkout has overtaken says so plainly rather
 than flagging. Mid-stay cleans are untouched; their agreed-hour TODO stands.
 
+## 2026-12-13 — The invite carries the note, and both calendars hear everything
+
+**Notes ride the invite.** A note could only be written once somebody held
+the clean, so the first invite never had one. Now an optional note sits
+beside Invite and travels with it: email (escaped, labelled "Note from the
+host"), the ICS description, and the clean page. The moved-window re-invite
+repeats it and got a real Accept/Decline button in place of a URL in prose.
+
+**Calendar parity.** An audit asked of every clean update: does it reach the
+cleaner's calendar *and* the host's copy? Four paths didn't:
+- Withdraw cancelled only the cleaner's entry. The host now gets the same
+  CANCEL.
+- Decline mailed the host without an attachment. Every answer now bumps
+  SEQUENCE and re-issues the host's copy. A no is kept on the host's
+  calendar titled "declined, nobody on it" rather than removed: the
+  turnover still needs doing, and the next invite updates it over the top.
+- An answer given on the clean page left the cleaner's own entry
+  unanswered. A yes mails them the accepted entry, a no a CANCEL. Answers
+  from the calendar itself (RSVP webhook, `via: "calendar"`) skip this,
+  because the calendar already knows.
+- A note edited after the invite reached only the page and a push. A changed
+  note now re-issues both entries with the answer unchanged, with no
+  re-ask.
+
+`lib/cleaning-calendar.ts` holds the shared REQUEST builder (UID, sequence,
+window, partstat). The rule going forward: any new clean mutation names
+both calendars or says why not.
+
+Also: `respondToCleaning` now refuses anything but accepted/declined. It's a
+token-guarded public action, and the answer was written straight into the
+status.
+
