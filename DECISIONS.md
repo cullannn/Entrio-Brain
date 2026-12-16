@@ -1551,3 +1551,24 @@ brass pill, "OVERRIDDEN (11 AM)": the bracket is the guest checkout it was
 moved from, and the pill is the edit trigger. A start that a later checkout
 has overtaken shows no flag.
 
+
+## 2026-12-16 — Turnovers opens on Today; Overview shows today's cleans
+
+The schedule's scope tabs now lead with **Today**, then All. The page
+opens on Today: every clean dated today, in any state, ordered by start.
+An empty Today names the next clean and links to All. Overview's "Right
+now" gains a **Cleans today** panel, beside "In and out today" on wide
+screens, for hosts with turnovers on.
+
+Both pages read one list: `cleaningJobs()` in `lib/cleaning`. The
+Turnovers page's inline loop moved there, so the two can't drift the way
+the nav badges once did (see `lib/attention`).
+
+Consequence of the new default: any mail or push about a *particular*
+clean links to `?cover=all`, never the bare page, which would land on a
+day that may not hold that clean. Don't end a sentence with that link.
+An autolinker can take the full stop into the query.
+
+Secondary actions in the cleaner column (Withdraw/Undo, Add note, Cancel,
+Later start) are one outlined pill style. The stacked pair shares one
+size.
