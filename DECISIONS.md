@@ -1605,3 +1605,13 @@ How it works:
 
 Rule going forward: anything the cleaner reads as "the host's note" goes
 through `cleanerNoteFor`, never `record.note` directly.
+
+## 2026-12-19 — Stay notes count on the badges
+
+A note under Overview's Coming up (open, week nudge reached, stay not over)
+now counts in `hostOutstanding` as `notes`. The Overview tab's badge is
+setup steps plus those notes; the app icon total and the push badge include
+the notes but not setup steps, which aren't a to-do about a guest. The count
+is `notesComingUp(...).length`, the same list the panel draws, so the tab's
+number and the panel can't disagree. `hostOutstanding` now takes the
+properties, because when the week mark falls depends on the property's zone.
