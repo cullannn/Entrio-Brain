@@ -1572,3 +1572,36 @@ An autolinker can take the full stop into the query.
 Secondary actions in the cleaner column (Withdraw/Undo, Add note, Cancel,
 Later start) are one outlined pill style. The stacked pair shares one
 size.
+
+## 2026-12-18 — Notes for a stay, nudged a week out and the day before
+
+Hosts needed a way to pin a to-do to a booking months ahead ("set up the
+crib") and be reminded in time. The host chose:
+- push, a week before check-in and the day before
+- listed on Overview from the first nudge until ticked
+- optionally passed to the cleaner
+
+How it works:
+- **Storage:** `Reservation.stayNotes`, on the booking itself, not the Tasks
+  table. Tasks are dated and list from the moment they're written; these
+  are anchored to check-in and must follow the stay if it moves. Calendar
+  sync only patches existing bookings, so the notes survive it.
+- **Timing:** 9 AM in the property's zone. The rules are pure in
+  `lib/stay-notes`. A nudge whose moment had passed when the note was
+  written is skipped. A sweep that missed the week mark sends only the day
+  nudge. Nothing goes out from check-in day on.
+- **Delivery:** runs on the existing 15-minute sync cron, so there's no new
+  Render service. Each nudge is claimed under the row lock by stamping
+  `weekSentFor` / `daySentFor` with the check-in it was for, so overlapping
+  runs can't double-send and a moved stay is owed it again. It's
+  at-most-once: a push that fails after the claim isn't retried, and
+  Overview is the reminder that doesn't depend on a phone.
+- **The cleaner:** a note marked for the cleaner is *read*, not copied, into
+  the note of the turnover before the stay ("For the next guest: …"). It
+  follows whichever turnover comes first, even one booked later. Every
+  cleaner-facing surface reads `cleanerNoteFor`. Any change to such a note
+  re-issues to a cleaner holding that clean, to both calendars
+  (`lib/cleaning-note-reissue`, now shared with the clean-note action).
+
+Rule going forward: anything the cleaner reads as "the host's note" goes
+through `cleanerNoteFor`, never `record.note` directly.
