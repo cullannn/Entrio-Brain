@@ -1630,3 +1630,21 @@ fetches them.
 Rule going forward: anything Overview lists as waiting on the host counts
 through `hostOutstanding`, from the same function the panel draws its list
 from.
+
+## 2026-12-24 — A task can be due when the guest after next checks in
+
+The task form's Due field now offers "A date I pick" or "When the guest
+after next checks in". The second option is for refills a cleaner flags at
+a turnover. The next guest is already on the way, so the item has to be
+there for the clean after their stay. `guestAfterNext` in `lib/task-due`
+returns the second live arrival (not cancelled or an inquiry) dated today
+or later in the property's own zone, at that stay's own check-in time.
+Counting from the date, not the instant, keeps a turnover day's arriving
+guest as "next" all day, so a host adding the task that evening still gets
+the right stay.
+
+The date is worked out on the server, per property, and passed to the form
+with a line naming the guest and the time. The task stores only the
+resulting `dueAt`. It doesn't follow the booking if that stay's dates move
+or it's cancelled later. If that turns out to matter, the existing
+`OpsTask.reservationId` is where the link would go.

@@ -1067,3 +1067,24 @@ mail. When a feature claims a calendar effect, check the recipient is in the
 event, ideally against a real Google account, not just that a mail carries
 the file.
 
+
+## 2026-12-24 — Task due times were saved five hours early
+
+**What happened.** The task form's Due field is an
+`<input type="datetime-local">`, whose value has no zone ("2026-12-25T14:00").
+The form sent that string as-is, and `addTask`/`updateTask` ran `Date.parse`
+on it on the server. The production container (`node:22-slim`, no `TZ`) runs
+on UTC, so 2pm Toronto time was saved as 2pm UTC, which is 9am Toronto time.
+Editing made it worse. The edit dialog shows the saved time in the browser's
+zone and sends the whole form back, so every save moved the task another
+five hours earlier, even when only the title changed.
+
+**Fix.** The browser converts the typed time to an ISO instant
+(`localInputToIso` in `TaskList`) before calling the action. The server only
+ever parses instants. Tasks saved before the fix keep their early times
+until someone corrects them.
+
+**Lesson.** A zoneless wall-clock string must not cross to the server. Turn
+it into an instant where its zone is known: in the browser for a typed time,
+or with `zonedTime` and the property's zone on the server. A local machine
+in Toronto hides this kind of bug. A test pinned to `TZ=UTC` would show it.
