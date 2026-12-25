@@ -1615,3 +1615,18 @@ the notes but not setup steps, which aren't a to-do about a guest. The count
 is `notesComingUp(...).length`, the same list the panel draws, so the tab's
 number and the panel can't disagree. `hostOutstanding` now takes the
 properties, because when the week mark falls depends on the property's zone.
+
+## 2026-12-24 — Open tasks count on the badges
+
+Every open task on Overview's Tasks panel now counts in `hostOutstanding`
+as `tasks`, on the Overview tab's badge, the app icon and the push badge.
+Due date doesn't matter: the panel lists every open task, whenever it's
+due, and says "N open", so the badge counts the same N. Ticking or removing
+a task takes it off. The panel's label and the badge read one filter,
+`openTasks` in `lib/attention`. `hostOutstanding` now takes the account's
+tasks after `properties`, so every caller (HostChrome, `hostBadgeCount`)
+fetches them.
+
+Rule going forward: anything Overview lists as waiting on the host counts
+through `hostOutstanding`, from the same function the panel draws its list
+from.
