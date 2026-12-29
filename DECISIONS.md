@@ -1661,3 +1661,23 @@ turnover evening, after today's guest is in, both choices name the same
 stay. That's correct: it's the first guest still to come and also the one
 after today's. Both share one `arrivals` list, so cancelled stays,
 inquiries and stay-level check-in times are handled the same way.
+
+## 2026-12-29 — Tasks: an Open/Done switch, Restore, and Undo
+
+Finished tasks were already kept (status "done"), but the only way to see
+them was a faint "3 done" link that appeared once something was ticked. It
+read as a count, not a way in. Now an Open / Done switch sits under the
+list and is always shown. Done lists the latest first, says "done 2h ago"
+(new `OpsTask.doneAt`, stamped each time a task is ticked off), and gives
+each row a Restore button.
+
+Ticking, restoring or removing a task shows an Undo notice for six
+seconds, held open while hovered or focused. It sits above the phone dock
+and is portalled to the body so a panel can't trap it. Removing still
+deletes the row; there is no soft delete. Instead `deleteTask` returns the
+removed row (`DELETE … RETURNING`), the list holds it for the notice, and
+`restoreTask` writes it back. That action trusts nothing from the browser.
+It writes to the caller's own account, needs the property to be theirs,
+and keeps a booking link only if that booking is theirs on the same
+property. Removed tasks don't appear under Done. Removal already asks for
+confirmation, and Undo covers a mis-tap.
