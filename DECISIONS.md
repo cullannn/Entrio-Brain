@@ -1648,3 +1648,16 @@ with a line naming the guest and the time. The task stores only the
 resulting `dueAt`. It doesn't follow the booking if that stay's dates move
 or it's cancelled later. If that turns out to matter, the existing
 `OpsTask.reservationId` is where the link would go.
+
+## 2026-12-29 — A task can also be due before the next guest checks in
+
+The Due menu now has three choices: "A date I pick", "Before the next guest
+checks in" and "Before the guest after next checks in" (renamed from "When
+… checks in" to match). `nextGuest` in `lib/task-due` returns the first
+live arrival whose check-in instant is still ahead. Unlike
+`guestAfterNext`, it counts from the instant, not the date, because a due
+time already past would make the task overdue the moment it's saved. On a
+turnover evening, after today's guest is in, both choices name the same
+stay. That's correct: it's the first guest still to come and also the one
+after today's. Both share one `arrivals` list, so cancelled stays,
+inquiries and stay-level check-in times are handled the same way.
